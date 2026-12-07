@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Mage Adventure</title>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="MageAdventure_002.icon.png" />
+<link rel="apple-touch-icon" href="MageAdventure_002.apple-touch-icon.png"/>
+<link rel="manifest" href="MageAdventure_002.manifest.json">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #04101d;
+  --ink: #ecf5f9;
+  --ink-soft: #aec6d6;
+  --ink-faint: #7795ab;
+  --accent: #2fd4c4;
+  --accent-bright: #5eead4;
+  --signal: #f6b73c;
+  --panel: rgba(10, 32, 54, 0.72);
+  --line: rgba(126, 196, 222, 0.32);
+  --line-soft: rgba(126, 196, 222, 0.16);
+}
+* { box-sizing: border-box; }
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+html, body { height: 100%; }
+body {
+  color: var(--ink);
+  background: var(--bg);
+  overflow: hidden;
+  touch-action: none;
+  font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+
+#status {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-image:
+    radial-gradient(1100px 520px at 88% -40px, rgba(25, 110, 150, 0.26), transparent 62%),
+    linear-gradient(180deg, #082238 0%, #061a2e 30%, #041222 58%, #020a14 100%);
+  overflow: hidden;
+}
+#bubbles { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panel {
+  position: relative;
+  width: min(560px, 100%);
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 36px 32px 28px;
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.65);
+}
+#status-splash { max-width: 180px; max-height: 120px; margin: 0 auto 8px; display: block; }
+.eyebrow {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--signal);
+  margin: 0 0 10px;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  color: #f4f9fa;
+}
+.rule {
+  width: 64px;
+  height: 2px;
+  margin: 18px auto;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  border: 0;
+}
+.progress-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--line-soft);
+  overflow: hidden;
+}
+#progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #17b3a6, #0e7490);
+  box-shadow: 0 0 12px rgba(47, 212, 196, 0.55);
+  transition: width 0.2s ease;
+}
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.howto { margin: 20px 0 0; font-size: 0.95rem; color: var(--ink-soft); }
+.howto .key {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.82em;
+  color: var(--accent-bright);
+  background: rgba(47, 212, 196, 0.07);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+.note { margin: 10px 0 0; font-size: 0.82rem; color: var(--ink-faint); }
+#status-notice {
+  display: none;
+  margin-top: 18px;
+  background: #5b3943;
+  border: 1px solid #9b3943;
+  border-radius: 8px;
+  color: #f3e2e2;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  padding: 12px 16px;
+  text-align: left;
+  white-space: pre-line;
+  word-break: break-word;
+}
+.foot {
+  margin: 18px 0 0;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+@media (max-width: 480px) {
+  .panel { padding: 28px 20px 22px; }
+  .howto { font-size: 0.88rem; }
+}
+</style>
+</head>
+<body>
+<canvas id="canvas">HTML5 canvas appears to be unsupported in the current browser.<br>Please try updating or use a different browser.</canvas>
+<div id="status">
+  <canvas id="bubbles"></canvas>
+  <div class="panel">
+    <img id="status-splash" src="MageAdventure_002.png" alt="" onerror="this.style.display='none'">
+    <p class="eyebrow">A Pixelated Dust Rebuild</p>
+    <h1>Mage Adventure</h1>
+    <div class="rule"></div>
+    <div class="progress-track"><div id="progress-fill"></div></div>
+    <div class="progress-row"><span id="status-label">Descending</span><span id="status-depth">Surface · 0 m</span></div>
+    <p class="howto"><span class="key">WASD</span> / <span class="key">&larr;&uarr;&darr;&rarr;</span> to move &nbsp;·&nbsp; <span class="key">Space</span> to fire, hold to charge<br>On iPad, touch controls appear automatically.</p>
+    <p class="note">Sound starts on your first tap or click.</p>
+    <div id="status-notice"></div>
+    <p class="foot">Mage Adventure · Godot 4</p>
+  </div>
+</div>
+<script src="MageAdventure_002.js"></script>
+<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"MageAdventure_002","experimentalVK":false,"fileSizes":{"MageAdventure_002.pck":20071284,"MageAdventure_002.wasm":1509558},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"MageAdventure_002.service.worker.js"};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+const statusOverlay = document.getElementById('status');
+const progressFill = document.getElementById('progress-fill');
+const statusLabel = document.getElementById('status-label');
+const statusDepth = document.getElementById('status-depth');
+const statusNotice = document.getElementById('status-notice');
+
+const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+
+function setStatusNotice(text) {
+  statusNotice.style.display = 'block';
+  statusNotice.textContent = text;
+}
+
+function displayFailureNotice(err) {
+  const message = (err && err.message) || String(err);
+  console.error(message);
+  statusLabel.textContent = 'Could not load';
+  statusDepth.textContent = '—';
+  setStatusNotice(message);
+}
+
+/* Rising bubbles, like the portfolio's dive. */
+const bubbleCanvas = document.getElementById('bubbles');
+const bctx = bubbleCanvas.getContext('2d');
+let bubbles = [];
+let bubblesRunning = true;
+function sizeBubbles() {
+  bubbleCanvas.width = bubbleCanvas.clientWidth || window.innerWidth;
+  bubbleCanvas.height = bubbleCanvas.clientHeight || window.innerHeight;
+}
+function initBubbles() {
+  sizeBubbles();
+  const count = Math.max(18, Math.min(48, Math.floor(bubbleCanvas.width * bubbleCanvas.height / 26000)));
+  bubbles = [];
+  for (let i = 0; i < count; i++) {
+    bubbles.push({
+      x: Math.random() * bubbleCanvas.width,
+      y: Math.random() * bubbleCanvas.height,
+      r: 1.5 + Math.random() * 5,
+      speed: 0.25 + Math.random() * 0.7,
+      drift: (Math.random() - 0.5) * 0.3,
+      alpha: 0.10 + Math.random() * 0.24
+    });
+  }
+}
+function drawBubbles() {
+  if (!bubblesRunning) return;
+  bctx.clearRect(0, 0, bubbleCanvas.width, bubbleCanvas.height);
+  for (const b of bubbles) {
+    b.y -= b.speed;
+    b.x += b.drift + Math.sin((b.y + b.r * 20) * 0.01) * 0.15;
+    if (b.y < -b.r * 2) { b.y = bubbleCanvas.height + b.r * 2; b.x = Math.random() * bubbleCanvas.width; }
+    if (b.x < -10) b.x = bubbleCanvas.width + 10;
+    if (b.x > bubbleCanvas.width + 10) b.x = -10;
+    bctx.beginPath();
+    bctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    bctx.strokeStyle = 'rgba(186, 230, 243, ' + b.alpha + ')';
+    bctx.lineWidth = 1;
+    bctx.stroke();
+    bctx.beginPath();
+    bctx.arc(b.x - b.r * 0.35, b.y - b.r * 0.35, Math.max(0.6, b.r * 0.18), 0, Math.PI * 2);
+    bctx.fillStyle = 'rgba(240, 252, 255, ' + Math.min(0.5, b.alpha + 0.15) + ')';
+    bctx.fill();
+  }
+  requestAnimationFrame(drawBubbles);
+}
+window.addEventListener('resize', sizeBubbles);
+initBubbles();
+drawBubbles();
+
+if (missing.length > 0) {
+  const lines = ['This browser is missing features the game needs:'];
+  for (const f of missing) { lines.push('• ' + f); }
+  displayFailureNotice(new Error(lines.join(String.fromCharCode(10))));
+} else {
+  engine.startGame({
+    onProgress: function (progress) {
+      const pct = Math.round(progress * 100);
+      progressFill.style.width = (progress * 100).toFixed(1) + '%';
+      statusLabel.textContent = 'Descending · ' + pct + '%';
+      if (progress <= 0) {
+        statusDepth.textContent = 'Surface · 0 m';
+      } else {
+        statusDepth.textContent = 'Depth ' + Math.round(progress * 4000).toLocaleString('en-US') + ' m';
+      }
+    }
+  }).then(function () {
+    bubblesRunning = false;
+    statusOverlay.style.display = 'none';
+  }, displayFailureNotice);
+}
+</script>
+</body>
+</html>
